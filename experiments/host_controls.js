@@ -1,7 +1,6 @@
 // Run with Node.js: node experiments/host_controls.js
 // Synthetic fixtures. Not HIP, ROCm, or GPU benchmarks.
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
-
 function stats(xs) {
   const mean = xs.reduce((a,b)=>a+b,0)/xs.length;
   return {n: xs.length, mean, m2: xs.reduce((s,x)=>s+(x-mean)**2,0)};
@@ -18,13 +17,15 @@ for(let i=0;i<128;i++){
   assert(Math.abs(aa.m2+bb.m2-ref.m2)>1e-9,'negative control');
   variancePassed++;
 }
-let gradientPassed=0;
+let gradientPassed=0, gradientNegative=0;
 for(let i=0;i<256;i++){
   const values=Array.from({length:71},(_,j)=>((i*37+j*13)%127)-63);
   const chunks=[values.slice(0,32),values.slice(32,64),values.slice(64)];
   const ref=stats(values).mean;
   const weighted=chunks.reduce((s,c)=>s+stats(c).mean*c.length,0)/71;
+  const naive=chunks.reduce((s,c)=>s+stats(c).mean,0)/3;
   assert(Math.abs(weighted-ref)<1e-9,'weighted gradient mean');
+  gradientNegative+=+(Math.abs(naive-ref)>1e-9);
   gradientPassed++;
 }
 let slotPassed=0, falsePass=0;
@@ -42,5 +43,5 @@ for(let offset=0;offset<8;offset++) for(const swap of [false,true]) for(const mo
   if(any&&!exact)falsePass++;
   slotPassed++;
 }
-assert(variancePassed===128 && gradientPassed===256 && slotPassed===64 && falsePass===32,'expected counts');
-console.log(JSON.stringify({variancePassed,gradientPassed,slotPassed,falsePass},null,2));
+assert(variancePassed===128 && gradientPassed===256 && gradientNegative>0 && slotPassed===64 && falsePass===32,'expected counts and negative control');
+console.log(JSON.stringify({variancePassed,gradientPassed,gradientNegative,slotPassed,falsePass},null,2));
