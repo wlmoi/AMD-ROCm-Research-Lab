@@ -63,4 +63,14 @@ let arms={default:[14.7,.1915],triton:[24.4,.0091],attention:[10,.008],allAiter:
 {
 let n=0,apparent=0;for(let a of [1,2,4,8])for(let denom of [125,150,200,300]){n++;apparent+=1.2*a/denom<a/100&&1.2*a/100>a/100}test('N11','denominator reversal',{n,apparent},n===16&&apparent===16)
 }
+// Case 1: 100 signed arrays, four accumulation orders, 118 boundary vectors.
+{
+const N=12291,F=Math.fround;let seed=0x12345678;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);let sums=0;for(let t=0;t<100;t++){let a=Array.from({length:N},()=>Math.floor(rnd()*255)-127),exact=a.reduce((s,v)=>s+v,0),abs=a.reduce((s,v)=>s+Math.abs(v),0);if(abs>=2**24)throw Error('Fixture exceeds exact range');let orders=[a,a.slice().reverse(),a.slice().sort((x,y)=>x-y),a.slice().sort((x,y)=>y-x)];for(let order of orders)sums+=order.reduce((s,v)=>F(s+v),0)===exact}
+let indices=[0,N-1,N-2];for(let k=1;indices.length<59;k++)for(let d of [-1,0,1]){let v=k*64+d;if(indices.length<59&&!indices.includes(v))indices.push(v)}let boundaries=0,firstFault=0,finalFault=0;for(let idx of indices)for(let sign of [-1,1]){let a=new Int32Array(N);a[idx]=sign;let groups=Array.from({length:Math.ceil(N/256)},(_,j)=>a.slice(j*256,(j+1)*256).reduce((s,v)=>s+v,0));let total=groups.reduce((s,v)=>s+v,0);boundaries+=total===sign;for(let delta of [-sign,sign]){let bad=groups.slice();bad[Math.floor(idx/256)]+=delta;firstFault+=bad.some((v,j)=>v!==groups[j])&&bad.reduce((s,v)=>s+v,0)!==total;finalFault+=groups.reduce((s,v)=>s+v,0)===total&&total+delta!==total}}test(1,'signed, boundary and stage-localized controls',{sums,boundaries,firstFault,finalFault},sums===400&&boundaries===118&&firstFault===236&&finalFault===236)
+}
+// Case 2: sampled distinct drop/duplicate faults. Moment sums are not a proof.
+{
+let seed=1971,N=12291,detected=0;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)%N);for(let k=1;k<=3;k++)for(let trial=0;trial<100000;trial++){let a=[];while(a.length<2*k){let x=rnd();if(!a.includes(x))a.push(x)}let s=0,q=0;for(let j=0;j<k;j++){s+=a[j]-a[j+k];q+=a[j]**2-a[j+k]**2}detected+=s!==0||q!==0}test(2,'sampled moment fault detection',{cases:300000,detected},detected===300000)
+}
+
 console.log(JSON.stringify(rows,null,2));
