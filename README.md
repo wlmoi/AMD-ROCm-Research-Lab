@@ -27,14 +27,18 @@ Node.js 18 or later. No external packages, API key, downloads or GPU required fo
     node experiments/host_controls.js
     node experiments/published_numerical_controls.js
     node experiments/reconstructed_controls.js
+    node experiments/supplemental_controls.js
 
-All three scripts were retrieved from GitHub and independently executed in a JavaScript host on 1 January 2027. Assertion failures throw errors. The reconstructed suite covers 39 numbered case families with 41 passing named assertions, including two additional confidence calculations from supplemental N2. Together with baseline cases 9 and 42, this gives 41 of 65 technical case families at least representative host or analytical coverage. Some cases contain additional historical sub-experiments that are not yet reconstructed; the audit identifies these gaps. Native AMD GPU tests are separate and are not claimed to have been rerun.
+All four scripts were retrieved from GitHub and independently executed in a JavaScript host on 1 January 2027. Assertion failures throw errors. The reconstructed suite covers 39 numbered case families with 41 passing named assertions, including two additional confidence calculations from supplemental N2. Together with baseline cases 9 and 42, this gives 41 of 65 technical case families at least representative host or analytical coverage. Some cases contain additional historical sub-experiments that are not yet reconstructed; the audit identifies these gaps. Native AMD GPU tests are separate and are not claimed to have been rerun.
 
 | Verified fixture | Observed result |
 |---|---|
 | [Host controls](experiments/host_controls.js) | 128 merged-variance passes; 256 weighted-gradient passes; 256 naive-averaging failures detected; 64 target phase cases; 32 broad-predicate false accepts detected |
 | [Published numerical controls](experiments/published_numerical_controls.js) | FMA: 4096 one-round exact, 2 separate exact, 1448 nonzero-to-zero; masked attention: four tile sizes, 1024/1024 each, max error 3.286168e-7, fully masked rows zero |
 | [Reconstructed controls](experiments/reconstructed_controls.js) | 41 named assertion rows, including 65,536 exhaustive signed saturation inputs, 2,401 signed-dot combinations, 2,000 noisy tuner searches, 768 scheduler interleavings and 448 Split-K fixtures |
+| [Supplemental controls](experiments/supplemental_controls.js) | 16 named assertion rows: 300,000 sampled moment faults, 10,081 modular products, 10,000 hash seeds, exact FP8 rows, PCM16 sweep, all supplemental briefs represented |
+
+All 10 supplemental briefs have a runnable control or calculation, including illustrative models. The [GitHub Actions workflow](https://github.com/wlmoi/AMD-ROCm-Research-Lab/actions/workflows/host-reproducibility.yml) reruns all four suites on every push and pull request.
 
 ## Research themes and coverage
 
