@@ -17,7 +17,7 @@ This repository consolidates my AMD Developer Community research on GPU computin
 
 [Explore the complete contribution index](docs/COMMUNITY_ARCHIVE.md) · [Original community profile](https://devcommunity.amd.com/u/william_anthony/activity)
 
-The archive contains links and visible excerpts of entries, including questions and brief social replies. It does not equate 110 posts with 110 completed research experiments. The linked original conversation is authoritative for full text, corrections, and subsequent responses.
+The original archive is an index. The [full expanded contribution record](docs/FULL_CONTRIBUTIONS.md) preserves all 110 texts (plain-text rendering). The [technical casebook](docs/TECHNICAL_CASEBOOK.md) organizes these into 65 technical case families plus one non-experimental participation group with no missing or double-counted source entries. The [supplemental notebook](docs/RESEARCH_NOTEBOOK.md) contains ten separate preparation briefs; they are not counted as additional published contributions. The linked original conversation remains authoritative for canonical formatting, attachments, corrections and further discussion.
 
 ## Research themes
 
@@ -55,3 +55,34 @@ Read the original linked discussion for each fixture, then reproduce the exact i
 Only public contributions under William Anthony's account are indexed. Other participants' work is credited by linking its source. Private messages, personal details, credentials and confidential project material are excluded. The archive is a snapshot, not a live mirror. New contributions should be recorded only after personal publication and checked against the community's [rules](https://devcommunity.amd.com/t/amd-developer-forum-community-rules/140).
 
 Portfolio: [wlmoi.vercel.app](https://wlmoi.vercel.app/) · [GitHub @wlmoi](https://github.com/wlmoi)
+
+## Knowledge base coverage
+
+| Area | Case families | Source entries |
+|---|---:|---:|
+| Numerical correctness and reduction | 12 | 24 |
+| GPU kernels, profiling and performance | 15 | 28 |
+| Serving, inference and memory | 14 | 19 |
+| Verification, statistics and model quality | 7 | 8 |
+| RTL, FPGA and embedded | 10 | 11 |
+| Agents and workflow reliability | 4 | 8 |
+| Sensor QA, vision and data pipelines | 3 | 5 |
+| Community and learning administration | 1 | 7 |
+| Total | 66 | 110 |
+
+## Reproduction status
+
+These scripts were independently rerun in a host JavaScript engine on 1 January 2027; they are not native GPU benchmarks.
+
+| Runnable fixture | Observed result |
+|---|---|
+| [host_controls.js](experiments/host_controls.js) | 128/128 merged variance; 256/256 weighted gradient; 64/64 target-phase assertion; 32 false passes from broad shared-ID check |
+| [published_numerical_controls.js](experiments/published_numerical_controls.js) FMA | 4096/4096 one-round exact; 2/4096 separate-round exact; 1448 nonzero-to-zero; 4096/4096 tolerance and control checks |
+| Same script, masked attention | 4 tile sizes × 1024 rows pass guarded FP64 comparison; max absolute error 3.286168e-7; 256 fully masked rows return exact zero at each tile size |
+
+Run locally with Node.js: 
+
+    node experiments/host_controls.js
+    node experiments/published_numerical_controls.js
+
+For the remaining case families, the original evidence is documented in the casebook/full archive. Source descriptions are not equivalent to an independently rerun repository experiment. Native ROCm performance and hardware correctness remain separate future validation gates.
