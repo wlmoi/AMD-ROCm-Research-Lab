@@ -1,0 +1,22 @@
+name: Host reproducibility
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Representative host controls
+        run: node experiments/host_controls.js
+      - name: Original published numerical controls
+        run: node experiments/published_numerical_controls.js
+      - name: Reconstructed controls and arithmetic
+        run: node experiments/reconstructed_controls.js
