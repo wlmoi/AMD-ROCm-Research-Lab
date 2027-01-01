@@ -73,4 +73,9 @@ let indices=[0,N-1,N-2];for(let k=1;indices.length<59;k++)for(let d of [-1,0,1])
 let seed=1971,N=12291,detected=0;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)%N);for(let k=1;k<=3;k++)for(let trial=0;trial<100000;trial++){let a=[];while(a.length<2*k){let x=rnd();if(!a.includes(x))a.push(x)}let s=0,q=0;for(let j=0;j<k;j++){s+=a[j]-a[j+k];q+=a[j]**2-a[j+k]**2}detected+=s!==0||q!==0}test(2,'sampled moment fault detection',{cases:300000,detected},detected===300000)
 }
 
+// N1: R9700 author's batch times; first-four output time is distinct from throughput.
+{
+let b4=32.22,b8=26.99,crossover=(b4-b8)/4;let cases=[0,1,1.3075,2,4].map(delta=>{let first4=3*delta+b4,all8=7*delta+b8,second4=Math.max(7*delta,first4)+b4;return {delta,first4,all8,second4,firstFourSaving:all8-first4}});test('N1','R9700 first-four crossover',{crossover,cases},close(crossover,1.3075)&&cases[0].firstFourSaving<0&&cases.at(-1).firstFourSaving>0)
+}
+
 console.log(JSON.stringify(rows,null,2));
