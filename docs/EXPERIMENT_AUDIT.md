@@ -16,23 +16,24 @@ Run from repository root with Node.js 18 or later, no installation dependencies:
     node experiments/host_controls.js
     node experiments/published_numerical_controls.js
     node experiments/reconstructed_controls.js
+    node experiments/supplemental_controls.js
 
-The reconstructed suite was retrieved from GitHub after commit and executed in a host JS engine with the same deterministic source; all 41 assertion rows passed. This validates 39 numbered case families plus supplemental N2, not 40 native experiments. The P and baseline R suites validate additional families 9 and 42. Case 3 includes both original and reconstructed controls. Native GPU benchmarking requires a matching AMD device, ROCm stack, exact tensors and launch parameters; no GPU run is represented by these scripts.
+The reconstructed suite was retrieved from GitHub after commit and executed in a host JS engine with the same deterministic source; all 41 assertion rows passed. This validates 39 numbered case families plus supplemental N2, not native experiments. The P and baseline R suites validate additional families 9 and 42. Case 3 includes both original and reconstructed controls. Native GPU benchmarking requires a matching AMD device, ROCm stack, exact tensors and launch parameters; no GPU run is represented by these scripts.
 
 ## Case-by-case traceability
 
-Scripts: **RC** = [reconstructed_controls.js](../experiments/reconstructed_controls.js); **PC** = [published_numerical_controls.js](../experiments/published_numerical_controls.js); **HC** = [host_controls.js](../experiments/host_controls.js). RC prints named case IDs and observed JSON, with fail-fast checks. For cases with multiple historical experiments, an R label does not imply every historic sub-experiment is reconstructed; consult the original casebook for additional fixture-specific work.
+Scripts: **RC** = [reconstructed_controls.js](../experiments/reconstructed_controls.js); **PC** = [published_numerical_controls.js](../experiments/published_numerical_controls.js); **HC** = [host_controls.js](../experiments/host_controls.js); **SC** = [supplemental_controls.js](../experiments/supplemental_controls.js). RC prints named case IDs and observed JSON, with fail-fast checks. For cases with multiple historical experiments, an R label does not imply every historic sub-experiment is reconstructed; consult the original casebook for additional fixture-specific work.
 
 | Case | Topic | Type / executable | New observed result or gap |
 |---:|---|---|---|
-| 1 | Reduction | R RC | 200 exact ones; cancellation 0 to 258, new shuffle seed; signed boundary and intermediate scoreboard subtests still need exact fixtures. |
-| 2 | Fingerprints | R RC | Moment collision [3,39,521], distinct polynomial fingerprints; full slot/fault enumeration needs exact original generator. |
+| 1 | Reduction | R RC | 200 exact ones; cancellation 0 to 258, new shuffle seed; SC: reconstructed 400 signed sums, 118 boundaries, 236 first and 236 final-stage faults. Source-matched HIP reduction tree still requires the original source. |
+| 2 | Fingerprints | R RC | Moment collision [3,39,521], distinct polynomial fingerprints; SC: 245 slot checks, 10,000 SplitMix seeds, 10,081 modular products, 300,000 sampled moment faults; new seed and fixture. |
 | 3 | FMA | P PC, R RC | Original 4096 one-round exact, 2 separate exact; 1448 zeros. New 128 odd sweep differences. |
 | 4 | Mixed precision | R RC | FP16 zeros 16 to 6 after scaling; BF16 zero count 0; overflow confirmed by range. |
-| 5 | FP8 cancellation | R RC | Normalized error 0.000244140625, relative max 14.6721 on new perturbation grid; exact FP8 row quantizer still needed. |
+| 5 | FP8 cancellation | R RC | Normalized error 0.000244140625, relative max 14.6721 on new perturbation grid; SC: exact three FNUZ rows, all 128 conditioning cases, 40 relative error >1; scalar emulation. |
 | 6 | Packed FP16 | R RC | 8 low-duplicate, 8 high-duplicate, 16 swap faults in 16 one-hot controls. |
 | 7 | Fixed point rounding | R RC | 128 differences, 17 saturated. |
-| 8 | Signed dot | R RC | 2401/2401 scalar identity; AVX2 hardware saturation path pending. |
+| 8 | Signed dot | R RC | 2401/2401 scalar identity; SC: signed -32512 versus saturated intermediate 0, group scale error4064 vs exact0; real instruction execution pending. |
 | 9 | Masked attention | P PC | Four tile sizes, 1024/1024 each; empty rows zero; max error below 1e-6. |
 | 10 | Softmax invariant | U | FP64 oracle and backend needed, proposal only. |
 | 11 | Ozaki modular count | U | Actual implementation input range/selected modulus telemetry required. |
@@ -73,10 +74,10 @@ Scripts: **RC** = [reconstructed_controls.js](../experiments/reconstructed_contr
 | 46 | Weight merge | E/A | Actual endpoint table and model checkpoint needed for independent reproduction. |
 | 47 | Wafer grouping | U | Dataset/wafer IDs needed. |
 | 48 | N-body permutation | U | Kernel and exact initial positions needed. |
-| 49 | PCM16 energy | A RC | Full-scale 6442450944000 requires43 bits; historical 120-block fixture needed for wrap counts. |
+| 49 | PCM16 energy | A RC | Full-scale 6442450944000 requires43 bits; SC: 117/120 wraps in new explicit linear amplitude sweep. |
 | 50 | Reset epoch | R RC | 256/256 new epoch matches. |
 | 51 | Saturation mutations | R RC | 65536 signed exhaustive inputs; five new mutations detected 16384,8256,8128,32896,16641 times. |
-| 52 | AXI handshake | R RC | 256 accepted-state FIR matches, 256 faulty-state differences in new all-stalled fixture. DMA historical burst trace still needed. |
+| 52 | AXI handshake | R RC | 256 accepted-state FIR matches, 256 faulty-state differences in new all-stalled fixture. SC: 64 accepted beats, 159 cycles, 95 stalls using explicit reconstructed pattern. |
 | 53 | CDC | R RC | Binary1792/2304 invalid, Gray0/512; no metastability proof. |
 | 54 | Quantized saturation | R RC | 128/256 wrap mismatches. |
 | 55 | Fixed-point equalizer | U | Exact coefficients/scaling and hardware data path required. |
@@ -96,16 +97,20 @@ Scripts: **RC** = [reconstructed_controls.js](../experiments/reconstructed_contr
 
 | ID | Topic | Type, status |
 |---|---|---|
-| N1 | R9700 request batching | A/E, stated crossover archived; exact model input rates needed. |
+| N1 | R9700 request batching | A SC, 32.22ms B4 vs26.99ms B8; first-four crossover1.3075ms, sample arrival intervals and second B4 step. [Source](https://devcommunity.amd.com/t/11293/10). |
 | N2 | Vramkit reliability | A RC, approximately .009969 and .009994 upper limits respectively for 299/517 runs, under independence assumptions. |
-| N3 | Qwen KV sizing | A/U, exact layer dimensions, overheads and runtime representation needed. |
-| N4 | Agent role attribution | U, factorial design not actual test run. |
-| N5 | Layout packing | A/E, external rates/assumed bandwidth; exact tensor shape and traffic measurements required. |
-| N6 | Sonar calibration | U, original synthetic generator/real data needed. |
-| N7 | Stoker cache | E/U, author hardware data, trace isolation needed. |
-| N8 | Token accounting | A/U, inputs to cost sweep needed. |
-| N9 | AITER crossover | A/E, reported hardware latency coefficients required. |
+| N3 | Qwen KV sizing | A SC, 96KiB/token, 18.6GB weights, 2GiB overhead; 16/24/48GiB budgets yield 0/51089/313233 estimated capacity. |
+| N4 | Agent role attribution | R SC, illustrative 2x2 rates .60/.80/.65/.55, interaction -.30; not model evaluations. |
+| N5 | Layout packing | A SC, 4096x4096x11008, 0.870077ms estimated saving, 180355072B traffic, 100/200/500/1000GB/s assumptions yield 3/2/1/1 uses. |
+| N6 | Sonar calibration | R SC, 768 scalar controls; at .004 contrast 48/64 collisions for range4 vs0/64 for range1; field validation pending. |
+| N7 | Stoker cache | A SC, external switch/throughput data imply 11.6002 switches per 1000 tokens if isolated; nine sensitivity cases. |
+| N8 | Token accounting | R SC, 10/16 reversals when including all attempts; 1250 vs 1157.895 tokens/success example. |
+| N9 | AITER crossover | A SC, four author TTFT/ITL arms over ten generation lengths, crossover113 tokens; analytical extrapolation only. |
 | N10 | Continuation probe | R HC, 64/64 correct, 32 broad false accepts; also case28, not extra unique experiment. |
+
+Additional new control N11 (not part of the ten archived briefs): SC fixed-denominator variation, 16/16 apparent reversals despite worse absolute error.
+
+All ten supplemental briefs now have at least a representative runnable analysis/control, including N10 in HC. No native model, sonar or GPU performance repeat is implied. The supplemental script adds 16 named assertion rows spanning these follow-up fixtures.
 
 ## Audit outcome
 
