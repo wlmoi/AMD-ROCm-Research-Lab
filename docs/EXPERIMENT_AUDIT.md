@@ -17,7 +17,7 @@ Run from repository root with Node.js 18 or later, no installation dependencies:
     node experiments/published_numerical_controls.js
     node experiments/reconstructed_controls.js
 
-The reconstructed suite was retrieved from GitHub after commit and executed in a host JS engine with the same deterministic source; all 40 assertion rows passed. This validates 38 numbered case families plus supplemental N2, not 40 native experiments. The P and baseline R suites validate additional families 9 and 42. Case 3 includes both original and reconstructed controls. Native GPU benchmarking requires a matching AMD device, ROCm stack, exact tensors and launch parameters; no GPU run is represented by these scripts.
+The reconstructed suite was retrieved from GitHub after commit and executed in a host JS engine with the same deterministic source; all 41 assertion rows passed. This validates 39 numbered case families plus supplemental N2, not 40 native experiments. The P and baseline R suites validate additional families 9 and 42. Case 3 includes both original and reconstructed controls. Native GPU benchmarking requires a matching AMD device, ROCm stack, exact tensors and launch parameters; no GPU run is represented by these scripts.
 
 ## Case-by-case traceability
 
@@ -109,4 +109,4 @@ Scripts: **RC** = [reconstructed_controls.js](../experiments/reconstructed_contr
 
 ## Audit outcome
 
-Archive completeness and code reproducibility are different. All 110 contributions are indexed and available in full text, all 66 case families and 10 briefs are mapped. Runnable host evidence now covers 40 case families to at least a representative degree. Remaining cases and unported sub-experiments have explicit gaps; native hardware tests are not independently verified. Do not label this repository a fully reproduced native ROCm benchmark or use the number of assertions as the number of contributions.
+Archive completeness and code reproducibility are different. All 110 contributions are indexed and available in full text, all 66 case families and 10 briefs are mapped. Runnable host evidence now covers 41 case families to at least a representative degree. Remaining cases and unported sub-experiments have explicit gaps; native hardware tests are not independently verified. Do not label this repository a fully reproduced native ROCm benchmark or use the number of assertions as the number of contributions.
