@@ -1,62 +1,42 @@
 # AMD ROCm Research Lab
 
-**William Anthony · Independent research and community engineering notes**
+**William Anthony, independent research and community engineering notes**
 
 > Make performance claims falsifiable. Preserve correctness before optimizing execution.
 
-This repository consolidates my AMD Developer Community research on GPU computing, AI inference, numerical correctness, hardware verification and developer tooling. It is an independent personal portfolio, not an AMD-endorsed benchmark suite.
+This repository consolidates AMD Developer Community research on numerical correctness, GPU performance, AI inference, hardware verification, embedded systems and developer tooling. It is an independent personal portfolio, not an AMD-endorsed benchmark suite.
 
-## Archive snapshot
+## Start here
 
-| Coverage | Recorded value |
-|---|---:|
-| Activity entries | 110 |
-| Distinct topics | 72 |
-| Forum categories | 20 |
-| Date range | 11 Dec 2026 – 1 Jan 2027 |
-
-[Explore the complete contribution index](docs/COMMUNITY_ARCHIVE.md) · [Original community profile](https://devcommunity.amd.com/u/william_anthony/activity)
-
-The original archive is an index. The [full expanded contribution record](docs/FULL_CONTRIBUTIONS.md) preserves all 110 texts (plain-text rendering). The [technical casebook](docs/TECHNICAL_CASEBOOK.md) organizes these into 65 technical case families plus one non-experimental participation group with no missing or double-counted source entries. The [supplemental notebook](docs/RESEARCH_NOTEBOOK.md) contains ten separate preparation briefs; they are not counted as additional published contributions. The linked original conversation remains authoritative for canonical formatting, attachments, corrections and further discussion.
-
-## Research themes
-
-| Theme | Focus |
+| Resource | What it contains |
 |---|---|
-| Numerical verification | FP32 reduction and FMA, mixed precision, rounding, saturation, nonzero thresholds, FP16/BF16 behavior |
-| AI inference | Cache ownership, KV-cache correctness, model lifecycle, batching, token accounting, latency metrics |
-| GPU performance | HIP migration, GEMM split-K, shape and alignment boundaries, memory traffic, benchmarking |
-| RTL and FPGA | CDC, saturation arithmetic, state advancement, reset generations, independent golden references |
-| Edge AI and embedded | Audio data QA, fixed-point accumulation, classification, buffering |
-| Agent tooling | Deterministic replay, deduplication, reference-based testing, role allocation |
+| [Community archive](docs/COMMUNITY_ARCHIVE.md) | Index of 110 published activity entries, exact source links and excerpts |
+| [Full contributions](docs/FULL_CONTRIBUTIONS.md) | Complete expanded text of 110 entries, plain-text rendering; original links retain attachments and formatting |
+| [Technical casebook](docs/TECHNICAL_CASEBOOK.md) | 65 technical case families plus one participation group, with method, evidence, limitations and next steps |
+| [Research notebook](docs/RESEARCH_NOTEBOOK.md) | 10 supplementary preparation briefs; not extra published contributions |
+| [Experiment audit](docs/EXPERIMENT_AUDIT.md) | All 66 case families and 10 briefs mapped to runnable tests, analytical calculations, external benchmarks or open reproduction gaps |
 
-## Selected evidence and follow-up
+Snapshot: 11 December 2026 to 1 January 2027. 72 distinct topics, 20 forum categories. [Original community profile](https://devcommunity.amd.com/u/william_anthony/activity).
 
-- **LRU isolation:** [Stoker discussion](https://devcommunity.amd.com/t/11367/7). A host-side toy test motivated an independent regression now available in [Stoker's multi-agent benchmark](https://github.com/TimGasch/stoker/blob/main/bench/multi_agent.py#L16-L31). This is distinct from the project author's GPU measurements.
-- **KV cache correctness:** [vLLM discussion](https://devcommunity.amd.com/t/1656/10). A follow-up corrected an earlier overly broad predicate, distinguishing exact equality from the longer-neighbor case. The maintainer [stated his intention](https://devcommunity.amd.com/t/1656/11) to add an equality case and same-step assertion, with credit. Implementation and credit are not claimed as merged until independently verified.
-- **Parallel statistics:** [Data science discussion](https://devcommunity.amd.com/t/11399/5). Unequal shards require a between-shard correction, not simply summing within-shard M2 values.
-- **Fused kernels:** [Kernel evaluation discussion](https://devcommunity.amd.com/t/11427/7). Independent golden references must preserve view aliasing inside each run and compare mutated input tensors.
-- **Engine benchmarking:** [FP32 verification](https://devcommunity.amd.com/t/fp32-reduction-verification-400-cpu-control-trials-before-benchmarking-hip/11310). Exact controls help isolate indexing and synchronization defects before attributing discrepancies to floating-point rounding.
+## Run the experiments
 
-## Evidence policy
+Node.js 18 or later. No external packages, API key, downloads or GPU required for these host controls.
 
-1. Native measurements: state device, environment, versions, exact workload, repetitions, and raw outputs. Attribute third-party measurements to the original author.
-2. Host-side controls: deterministic synthetic inputs and golden reference, explicit error injection and expected outputs. Do not describe them as HIP, ROCm or GPU performance data.
-3. Analytical estimates: identify assumptions, use units and formulas, report limits and sensitivity.
-4. Unrun proposals: mark as open hypotheses; never claim results that are not demonstrated.
-5. Record corrections alongside earlier claims; do not delete unfavorable outcomes.
+    git clone https://github.com/wlmoi/AMD-ROCm-Research-Lab.git
+    cd AMD-ROCm-Research-Lab
+    node experiments/host_controls.js
+    node experiments/published_numerical_controls.js
+    node experiments/reconstructed_controls.js
 
-## Reproducing research
+All three scripts were retrieved from GitHub and independently executed in a JavaScript host on 1 January 2027. Assertion failures throw errors. The reconstructed suite covers 39 numbered case families with 41 passing named assertions, including two additional confidence calculations from supplemental N2. Together with baseline cases 9 and 42, this gives 41 of 65 technical case families at least representative host or analytical coverage. Some cases contain additional historical sub-experiments that are not yet reconstructed; the audit identifies these gaps. Native AMD GPU tests are separate and are not claimed to have been rerun.
 
-Read the original linked discussion for each fixture, then reproduce the exact inputs, reference, and observed result. Independent host controls should run before native GPU experiments. Workload-specific benchmarking requires appropriate AMD hardware and an explicitly recorded ROCm toolchain. No native hardware results from third parties are presented as my own.
+| Verified fixture | Observed result |
+|---|---|
+| [Host controls](experiments/host_controls.js) | 128 merged-variance passes; 256 weighted-gradient passes; 256 naive-averaging failures detected; 64 target phase cases; 32 broad-predicate false accepts detected |
+| [Published numerical controls](experiments/published_numerical_controls.js) | FMA: 4096 one-round exact, 2 separate exact, 1448 nonzero-to-zero; masked attention: four tile sizes, 1024/1024 each, max error 3.286168e-7, fully masked rows zero |
+| [Reconstructed controls](experiments/reconstructed_controls.js) | 41 named assertion rows, including 65,536 exhaustive signed saturation inputs, 2,401 signed-dot combinations, 2,000 noisy tuner searches, 768 scheduler interleavings and 448 Split-K fixtures |
 
-## Scope and attribution
-
-Only public contributions under William Anthony's account are indexed. Other participants' work is credited by linking its source. Private messages, personal details, credentials and confidential project material are excluded. The archive is a snapshot, not a live mirror. New contributions should be recorded only after personal publication and checked against the community's [rules](https://devcommunity.amd.com/t/amd-developer-forum-community-rules/140).
-
-Portfolio: [wlmoi.vercel.app](https://wlmoi.vercel.app/) · [GitHub @wlmoi](https://github.com/wlmoi)
-
-## Knowledge base coverage
+## Research themes and coverage
 
 | Area | Case families | Source entries |
 |---|---:|---:|
@@ -70,19 +50,22 @@ Portfolio: [wlmoi.vercel.app](https://wlmoi.vercel.app/) · [GitHub @wlmoi](http
 | Community and learning administration | 1 | 7 |
 | Total | 66 | 110 |
 
-## Reproduction status
+## Examples of community feedback
 
-These scripts were independently rerun in a host JavaScript engine on 1 January 2027; they are not native GPU benchmarks.
+- [Stoker discussion](https://devcommunity.amd.com/t/11367/7): a host-side toy cache isolation test motivated an independent regression in [Stoker's multi-agent benchmark](https://github.com/TimGasch/stoker/blob/main/bench/multi_agent.py#L16-L31). The project author's GPU measurements are separate.
+- [vLLM discussion](https://devcommunity.amd.com/t/1656/10): a follow-up corrected an overbroad predicate. The maintainer [stated an intention](https://devcommunity.amd.com/t/1656/11) to add equality and target-step cases, with credit. A merge is not claimed unless independently verified.
+- [Parallel statistics](https://devcommunity.amd.com/t/11399/5): unequal shards require a between-shard correction, not simply summing within-shard M2.
+- [Fused kernels](https://devcommunity.amd.com/t/11427/7): independent golden references must preserve view aliasing inside each run and check mutated inputs.
+- [FP32 reduction](https://devcommunity.amd.com/t/fp32-reduction-verification-400-cpu-control-trials-before-benchmarking-hip/11310): exact controls isolate indexing and synchronization errors before attributing discrepancies to rounding.
 
-| Runnable fixture | Observed result |
-|---|---|
-| [host_controls.js](experiments/host_controls.js) | 128/128 merged variance; 256/256 weighted gradient; 64/64 target-phase assertion; 32 false passes from broad shared-ID check |
-| [published_numerical_controls.js](experiments/published_numerical_controls.js) FMA | 4096/4096 one-round exact; 2/4096 separate-round exact; 1448 nonzero-to-zero; 4096/4096 tolerance and control checks |
-| Same script, masked attention | 4 tile sizes × 1024 rows pass guarded FP64 comparison; max absolute error 3.286168e-7; 256 fully masked rows return exact zero at each tile size |
+## Evidence policy
 
-Run locally with Node.js: 
+1. Native measurements require device, environment, versions, workload, repetitions and raw outputs. Attribute third-party measurements to their source authors.
+2. Host controls use deterministic fixtures, independent references where feasible, explicit negative controls and assertion gates. They are not HIP or ROCm performance benchmarks.
+3. Analytical estimates retain units, formulas, assumptions and limitations. External timings are not converted into claimed own measurements.
+4. Unrun proposals remain hypotheses. The full audit accounts for missing tools, unpublished inputs or native runs.
+5. Preserve corrections and failed controls. New reproductions may intentionally use different fixtures, so note the differences rather than claiming identical historical results.
 
-    node experiments/host_controls.js
-    node experiments/published_numerical_controls.js
+Only public contributions from the William Anthony account are archived. Other participants are credited through source links. Private messages, personal information, credentials and confidential project work are excluded. The archive is a snapshot, not a live mirror. Community activity should follow the [community rules](https://devcommunity.amd.com/t/amd-developer-forum-community-rules/140).
 
-For the remaining case families, the original evidence is documented in the casebook/full archive. Source descriptions are not equivalent to an independently rerun repository experiment. Native ROCm performance and hardware correctness remain separate future validation gates.
+Portfolio: [wlmoi.vercel.app](https://wlmoi.vercel.app/). GitHub: [@wlmoi](https://github.com/wlmoi).
