@@ -19,7 +19,6 @@ for (let k=1; k<=4096; k++) {
   control += +(f(a*b) === f(f(a*b)+0));
 }
 console.log({one,two,zero,tol,control});
-
 if(one!==4096||two!==2||zero!==1448||tol!==4096||control!==4096)throw Error('FMA control mismatch');
 }
 console.log('Tiled masked-attention recurrence model');
@@ -79,5 +78,8 @@ for(const B of [16,32,64,128]){
     maxErr=Math.max(maxErr,Math.abs(y-ref));
   }
   console.log({B,validNaN,emptyNaN,pass,maxErr,emptyZero});
+  // Audit gate: fail on both incorrect guarded output and a missing negative control.
+  const expectedValidNaN={16:672,32:576,64:384,128:0}[B];
+  if(pass!==1024||emptyZero!==256||!Number.isFinite(maxErr)||maxErr>=1e-6||validNaN!==expectedValidNaN||emptyNaN!==256)throw Error('Masked attention control mismatch B='+B);
 }
 }
