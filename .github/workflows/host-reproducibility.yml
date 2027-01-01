@@ -20,3 +20,5 @@ jobs:
         run: node experiments/published_numerical_controls.js
       - name: Reconstructed controls and arithmetic
         run: node experiments/reconstructed_controls.js
+      - name: Supplemental and source-parameter controls
+        run: node experiments/supplemental_controls.js
