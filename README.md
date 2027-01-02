@@ -73,3 +73,9 @@ All 10 supplemental briefs have a runnable control or calculation, including ill
 Only public contributions from the William Anthony account are archived. Other participants are credited through source links. Private messages, personal information, credentials and confidential project work are excluded. The archive is a snapshot, not a live mirror. Community activity should follow the [community rules](https://devcommunity.amd.com/t/amd-developer-forum-community-rules/140).
 
 Portfolio: [wlmoi.vercel.app](https://wlmoi.vercel.app/). GitHub: [@wlmoi](https://github.com/wlmoi).
+
+## Follow-up experiments (January 2027)
+
+[Attention boundary and partial-merge controls](experiments/attention_boundary_controls.js), inspired by [Junwei Luo's feedback](https://devcommunity.amd.com/t/11426/2), extends the original scalar attention reproducer. Run `node experiments/attention_boundary_controls.js`.
+
+On Node.js 22, 696 tiled cases and 2,784 two-part merges passed the guarded FP32 model against the direct FP64 reference. The unguarded model produced NaN in 480 nonempty rows and 24 entirely masked rows. Unguarded partial-state merges failed in all 96 both-empty cases; one-empty merges remained valid. Maximum absolute output error was 2.24e-7, and maximum LSE error was 3.03e-5. All-masked output zero with LSE negative infinity is a lab contract, not a universal API claim. These are scalar host checks only, not ROCm kernel, backward-pass, or performance measurements.
